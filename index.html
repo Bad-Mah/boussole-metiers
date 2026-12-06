@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffd23f">
+<meta name="description" content="Découvre les métiers qui te ressemblent et construis ton plan d'actions.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Boussole">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Boussole des métiers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, encourageant, jamais scolaire — un jeu d'exploration
+   IDEA: une boussole d'explorateur dont les 8 branches pointent vers des métiers
+   PICTURE: le radar-boussole, sur l'accueil puis rempli avec les résultats
+   COLOUR and TYPE: jaune soleil, corail, sarcelle sur blanc ; Baloo 2 + Nunito
+   LAYOUT: une colonne pensée téléphone, bandes pleine largeur, cartes larges */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15152c);--ink:light-dark(#1d1b3a,#f3f1ff);--mut:light-dark(#5d5a7a,#b9b5d8);--sun:#ffd23f;--sunbg:light-dark(#ffd23f,#3a3110);--coral:#ff5a4e;--teal:#0f9d9a;--card:light-dark(#ffffff,#1f1f3d);--line:light-dark(#ebe8f3,#34335a);--soft:light-dark(#fff7d1,#25244a);--tealbg:light-dark(#e3f6f5,#123534)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,50px);font-weight:800}h2{font-size:clamp(24px,4vw,32px);font-weight:800}h3{font-size:20px;font-weight:700}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.wrap{max-width:980px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--sunbg);display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.top b{font-family:"Baloo 2";font-size:22px;font-weight:800;cursor:pointer}
+.top .sp{flex:1}
+.xp{background:var(--card);border-radius:99px;padding:4px 12px;font-weight:800;font-size:14px;white-space:nowrap}
+.btn{min-height:46px;border:0;border-radius:14px;padding:10px 18px;font-weight:800;cursor:pointer;background:var(--coral);color:#fff;transition:transform .15s}
+.btn:active{transform:scale(.97)}.btn:focus-visible,.opt:focus-visible,.chk:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}.btn.teal{background:var(--teal)}.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.lead{font-size:17px;color:var(--mut);max-width:60ch;margin:10px 0 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.muted{color:var(--mut);font-size:14px}
+</style>
+<header class="top"><b id="logo">🧭 Boussole des métiers</b><span class="sp"></span><span id="xp"></span></header>
+<main id="app"><section class="band"><div class="wrap"><h1>Chargement…</h1></div></section></main>
+
+<style>
+.hero{background:var(--sunbg)}
+.hero .wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}
+.hero svg{width:100%;max-width:340px;justify-self:center}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.hero svg{max-width:240px}}
+.pcard{display:flex;gap:14px;align-items:center}
+.av{font-size:38px;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:var(--soft);flex:none}
+.field{display:grid;gap:6px;margin:16px 0}.field label{font-weight:800}
+.field input,.field select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px}
+.avs{display:flex;gap:8px;flex-wrap:wrap}.avs button{font-size:28px;width:54px;height:54px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer}
+.avs button[aria-pressed=true]{border-color:var(--coral);background:var(--soft)}
+.prog{height:12px;background:var(--line);border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--sun));border-radius:99px;transition:width .3s}
+.qcard{margin-top:18px;animation:pop .35s ease}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.qe{font-size:56px;line-height:1}
+.qt{font-family:"Baloo 2";font-weight:700;font-size:clamp(22px,4.5vw,30px);line-height:1.15;margin:8px 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.opt{min-height:64px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;cursor:pointer;font-weight:700;display:flex;align-items:center;gap:10px;text-align:left;transition:transform .12s,border-color .12s}
+.opt span:first-child{font-size:28px;flex:none}
+.opt:hover{border-color:var(--teal)}.opt.on{border-color:var(--coral);background:var(--soft)}
+.duo{grid-template-columns:1fr auto 1fr;align-items:stretch}.duo .opt{flex-direction:column;justify-content:center;text-align:center;min-height:140px;font-size:18px}.duo .opt span:first-child{font-size:46px}
+.ou{align-self:center;font-family:"Baloo 2";font-weight:800;font-size:22px;color:var(--coral)}
+@media(max-width:480px){.duo .opt{min-height:120px;font-size:16px}}
+.rate{grid-template-columns:repeat(4,minmax(0,1fr))}.rate .opt{flex-direction:column;justify-content:center;text-align:center;font-size:14px;min-height:96px;padding:8px 4px}.rate .opt span:first-child{font-size:34px}
+</style>
+
+<style>
+.res{background:var(--sunbg)}
+.code{display:inline-flex;gap:6px;margin-top:12px}.code b{font-family:"Baloo 2";font-size:28px;background:var(--card);width:46px;height:46px;border-radius:12px;display:grid;place-items:center}
+.fig.big{min-height:min(92vw,520px)}
+.rlab{cursor:pointer}.rlab text{fill:var(--ink);font-weight:700}.rlab .v{fill:var(--coral);font-weight:800}
+.ring{fill:none;stroke:var(--line)}.axis{stroke:var(--line)}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.memo{font-size:30px;width:52px;height:52px;border-radius:14px;background:var(--soft);display:grid;place-items:center}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.pct{font-family:"Baloo 2";font-weight:800;font-size:24px;color:var(--coral);white-space:nowrap}
+.rank{font-weight:800;color:var(--mut);font-size:13px}
+.riagrid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+@media(max-width:700px){.riagrid{grid-template-columns:1fr}}
+.fig.mid{min-height:300px}
+.warn{background:var(--soft);border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px;margin-top:10px}
+.all{display:grid;gap:8px}.all .opt{min-height:54px}
+</style>
+
+<style>
+.plan{background:var(--tealbg)}
+.tl{position:relative;display:grid;gap:14px;margin-top:16px}
+.yr{border-left:6px solid var(--line);padding-left:16px}.yr.now{border-color:var(--coral)}.yr.post{border-color:var(--teal)}
+.yr h3 span{font-family:Nunito;font-size:14px;color:var(--mut);font-weight:700;margin-left:6px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.chk:last-child{border-bottom:0}.chk input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--teal);flex:none}
+.chk.done span{text-decoration:line-through;color:var(--mut)}
+.badges{display:flex;gap:10px;flex-wrap:wrap}.bdg{display:grid;place-items:center;text-align:center;width:96px;padding:10px 6px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:12px;font-weight:800}
+.bdg b{font-size:30px}.bdg.off{opacity:.35;filter:grayscale(1)}
+.lvl{display:flex;gap:10px;align-items:center;margin-top:12px}.lvl .prog{flex:1;max-width:260px}
+ol.iv{padding-left:20px;margin:8px 0 0}ol.iv li{margin:6px 0}
+a{color:var(--teal);font-weight:700}
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:9}
+.modal .card{max-width:420px;width:100%}
+.tabs{display:flex;gap:6px;padding:8px max(5vw,16px);background:var(--card);border-bottom:2px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.tab{flex:none;min-height:44px;white-space:nowrap;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-weight:800;cursor:pointer;font-size:14px}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tab.lock{opacity:.45}
+.cta{display:flex;gap:14px;align-items:center;background:var(--coral);color:#fff;border-radius:20px;padding:16px 18px;margin-top:16px}
+.cta b{font-family:"Baloo 2";font-size:21px;line-height:1.15;display:block}.cta .big{font-size:40px;flex:none}
+.card.click{cursor:pointer;transition:border-color .15s,transform .15s}.card.click:hover{border-color:var(--coral);transform:translateY(-2px)}
+.go{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:2px dashed var(--line);font-weight:800;color:var(--coral)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:800;z-index:10;animation:pop .3s}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='boussole_metiers_v1';
+let mem={profiles:[],cur:null};
+try{const r=localStorage.getItem(KEY);if(r)mem=JSON.parse(r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+let view='home',showAll=false,tmpAv='🦊';
+
+const CL=['CM2','6e','5e','4e','3e','2de','1re','Tle'];
+const AVS=['🦊','🐼','🦉','🐬','🦁','🐢','🐺','🦄','🐙','🚀','⚽','🎸'];
+const SECT=['Ce que j\'aime','Tu préfères…','Mises en situation','À l\'école','Et plus tard ?'];
+const RATE=[{l:'J\'adore',e:'😍',m:1},{l:'J\'aime bien',e:'🙂',m:.66},{l:'Bof',e:'😐',m:.25},{l:'Pas du tout',e:'🙅',m:0}];
+const RIA={R:['Bâtisseur','Faire, construire, manipuler'],I:['Chercheur','Comprendre, observer, analyser'],A:['Artiste','Imaginer, créer, s\'exprimer'],S:['Allié','Aider, soigner, transmettre'],E:['Leader','Convaincre, organiser, décider'],C:['Organisateur','Ranger, vérifier, être précis']};
+const TAGS={ani:'🐾 Animaux',nat:'🌿 Nature',san:'🩺 Santé',jus:'⚖️ Justice',enq:'🔎 Enquête',num:'💻 Numérique',spo:'⚽ Sport',art:'🎨 Arts',con:'🔧 Technique',sci:'🔬 Sciences',biz:'💰 Business',avt:'🔥 Action',voy:'✈️ Voyage',cui:'🍳 Cuisine'};
+
+const Q=[
+{id:'a1',s:0,k:'rate',e:'🔧',q:"Construire ou réparer des objets (Lego, vélo, cabane…)",p:{R:3,con:3}},
+{id:'a2',s:0,k:'rate',e:'🔬',q:"Faire des expériences et comprendre comment marche le monde",p:{I:3,sci:3}},
+{id:'a3',s:0,k:'rate',e:'🎨',q:"Dessiner, écrire des histoires, faire de la musique ou des vidéos",p:{A:3,art:3}},
+{id:'a4',s:0,k:'rate',e:'🤝',q:"Aider un copain qui a un souci ou lui expliquer un exercice",p:{S:3}},
+{id:'a5',s:0,k:'rate',e:'📣',q:"Organiser un projet et entraîner les autres avec toi",p:{E:3}},
+{id:'a6',s:0,k:'rate',e:'🗂️',q:"Ranger, classer, faire des listes et des tableaux bien nets",p:{C:3}},
+{id:'a7',s:0,k:'rate',e:'🐶',q:"T'occuper d'animaux : les nourrir, les soigner, les observer",p:{ani:3,S:1,R:1}},
+{id:'a8',s:0,k:'rate',e:'🔎',q:"Résoudre des énigmes, jouer aux jeux d'enquête",p:{enq:3,I:2}},
+{id:'a9',s:0,k:'rate',e:'⚽',q:"Faire du sport, bouger, te dépasser",p:{spo:3,R:1,avt:1}},
+{id:'a10',s:0,k:'rate',e:'💻',q:"Bidouiller un ordinateur, coder, créer dans un jeu vidéo",p:{num:3,I:1,R:1}},
+{id:'a11',s:0,k:'rate',e:'🌲',q:"Être dehors : nature, jardin, randonnée",p:{nat:3,R:2}},
+{id:'a12',s:0,k:'rate',e:'⚖️',q:"Débattre, défendre quelqu'un traité injustement",p:{jus:3,E:1,S:1}},
+{id:'a13',s:0,k:'rate',e:'🩹',q:"Prendre soin de quelqu'un de blessé ou malade",p:{san:3,S:2}},
+{id:'a14',s:0,k:'rate',e:'💰',q:"Vendre, échanger, monter un petit business",p:{biz:3,E:2}},
+{id:'a15',s:0,k:'rate',e:'🧁',q:"Cuisiner ou faire de la pâtisserie",p:{cui:3,R:1,A:1}},
+{id:'b1',s:1,k:'duo',a:{l:'Travailler dehors',e:'🌳',p:{nat:2,avt:1,R:1}},b:{l:'Travailler dans un bureau',e:'🏢',p:{C:2}}},
+{id:'b2',s:1,k:'duo',a:{l:'En équipe',e:'👥',p:{S:1,E:1}},b:{l:'Seul·e, au calme',e:'🎧',p:{I:1,C:1}}},
+{id:'b3',s:1,k:'duo',a:{l:'Inventer des choses nouvelles',e:'💡',p:{A:2}},b:{l:'Suivre des règles claires',e:'📏',p:{C:2}}},
+{id:'b4',s:1,k:'duo',a:{l:'Avec des humains',e:'🧑‍🤝‍🧑',p:{S:2}},b:{l:'Avec des animaux',e:'🐾',p:{ani:2}}},
+{id:'b5',s:1,k:'duo',a:{l:'Avec tes mains',e:'✋',p:{R:2,con:1}},b:{l:'Avec ta tête',e:'🧠',p:{I:2}}},
+{id:'b6',s:1,k:'duo',a:{l:'Des journées pleines d\'imprévus',e:'⚡',p:{avt:2,E:1}},b:{l:'Des journées bien organisées',e:'📅',p:{C:2}}},
+{id:'b7',s:1,k:'duo',a:{l:'Être sur scène',e:'🎤',p:{A:1,E:2}},b:{l:'Être en coulisses',e:'🎛️',p:{R:1,C:1}}},
+{id:'b8',s:1,k:'duo',a:{l:'Résoudre un mystère',e:'🕵️',p:{enq:2,I:1}},b:{l:'Créer une œuvre',e:'🖌️',p:{A:2,art:1}}},
+{id:'b9',s:1,k:'duo',a:{l:'Rendre le monde plus juste',e:'⚖️',p:{jus:2,S:1}},b:{l:'Rendre le monde plus beau',e:'🌈',p:{art:1,A:1,nat:1}}},
+{id:'b10',s:1,k:'duo',a:{l:'Voyager souvent',e:'✈️',p:{voy:2,avt:1}},b:{l:'Rester près de chez toi',e:'🏡',p:{C:1,S:1}}},
+{id:'c1',s:2,k:'pick',e:'🎉',q:"Ta classe organise une grande fête. Quel rôle tu prends ?",o:[{l:'La déco et l\'affiche',e:'🎨',p:{A:2,art:1}},{l:'Chef·fe de l\'organisation',e:'📣',p:{E:2}},{l:'Le budget et les listes',e:'🧮',p:{C:2,biz:1}},{l:'L\'accueil des invités',e:'🤗',p:{S:2}},{l:'La sono et les lumières',e:'🔌',p:{R:2,con:1}},{l:'Le quiz scientifique',e:'🧪',p:{I:2,sci:1}}]},
+{id:'c2',s:2,k:'pick',e:'🏝️',q:"Expédition sur une île mystérieuse : dans l'équipe, tu seras…",o:[{l:'L\'explorateur·rice',e:'🧭',p:{R:1,avt:2,nat:1}},{l:'Le·la scientifique',e:'🔬',p:{I:2,sci:2}},{l:'Le·la médecin',e:'🩺',p:{S:1,san:2}},{l:'Le·la chef·fe',e:'👑',p:{E:2}},{l:'Le·la reporter',e:'🎥',p:{A:2,art:1}},{l:'Le·la gardien·ne des réserves',e:'📦',p:{C:2}}]},
+{id:'c3',s:2,k:'pick',e:'🐕',q:"Tu trouves un chien perdu et blessé dans la rue. Tu…",o:[{l:'Le soignes tout de suite',e:'🩹',p:{ani:2,san:1,S:1}},{l:'Enquêtes pour retrouver son maître',e:'🔎',p:{enq:2,I:1}},{l:'Préviens les autorités',e:'👮',p:{jus:1,C:1}},{l:'Fais une affiche ou un post',e:'📱',p:{A:1,num:1}},{l:'Lances une collecte pour un refuge',e:'🤝',p:{E:1,S:1,ani:1}}]},
+{id:'c4',s:2,k:'pick',e:'⚡',q:"Choisis ton super-pouvoir",o:[{l:'Voler',e:'🦅',p:{avt:2,R:1}},{l:'Lire dans les pensées',e:'🧠',p:{S:1,enq:1}},{l:'Devenir invisible',e:'👻',p:{enq:2}},{l:'Super-intelligence',e:'🤓',p:{I:2,sci:1}},{l:'Fabriquer tout ce que j\'imagine',e:'🛠️',p:{A:1,con:2}},{l:'Parler aux animaux',e:'🦜',p:{ani:2}},{l:'Guérir les autres',e:'✨',p:{san:2,S:1}}]},
+{id:'c5',s:2,k:'pick',e:'📹',q:"Si tu avais une chaîne vidéo, elle parlerait de…",o:[{l:'Expériences et sciences',e:'🧪',p:{sci:2,I:1}},{l:'Sport',e:'🏃',p:{spo:2}},{l:'Animaux',e:'🐾',p:{ani:2}},{l:'Cuisine',e:'🍳',p:{cui:2}},{l:'Gaming et tech',e:'🎮',p:{num:2}},{l:'Grandes énigmes et affaires judiciaires',e:'🕵️',p:{enq:1,jus:1}},{l:'Dessin, musique, création',e:'🎸',p:{art:2,A:1}},{l:'Business et argent',e:'📈',p:{biz:2,E:1}}]},
+{id:'c6',s:2,k:'pick',e:'🏛️',q:"Au musée, tu fonces d'abord vers…",o:[{l:'Les squelettes de dinosaures',e:'🦖',p:{sci:1,I:1,ani:1}},{l:'Les tableaux et sculptures',e:'🖼️',p:{art:2,A:1}},{l:'Les avions et les machines',e:'✈️',p:{con:1,R:1,avt:1}},{l:'La salle des grandes enquêtes',e:'🔍',p:{enq:2}},{l:'La maquette d\'une ville du futur',e:'🏙️',p:{con:1,A:1,nat:1}},{l:'L\'espace et les planètes',e:'🪐',p:{sci:2,I:1}}]},
+{id:'d1',s:3,k:'multi',max:3,e:'🎒',q:"Choisis tes 3 matières préférées (ou les moins pires 😉)",o:[{l:'Maths',e:'➗',p:{I:1,C:1,sci:1}},{l:'Français',e:'📖',p:{A:1,S:1}},{l:'Histoire-géo',e:'🌍',p:{I:1,jus:1,voy:1}},{l:'SVT',e:'🌱',p:{I:1,sci:1,ani:1,san:1,nat:1}},{l:'Physique-chimie',e:'⚗️',p:{I:1,R:1,sci:1}},{l:'Langues',e:'🗣️',p:{S:1,voy:1}},{l:'Arts plastiques',e:'🎨',p:{A:1,art:1}},{l:'Musique',e:'🎵',p:{A:1,art:1}},{l:'EPS',e:'🏀',p:{R:1,spo:1}},{l:'Technologie',e:'⚙️',p:{R:1,con:1,num:1}},{l:'EMC / débats',e:'🗳️',p:{S:1,jus:1}}]},
+{id:'e1',s:4,k:'pick',e:'🌟',q:"Le plus important pour toi dans un futur métier ?",o:[{l:'Être utile aux autres',e:'❤️',p:{S:2}},{l:'Bien gagner ma vie',e:'💶',p:{biz:1,E:1}},{l:'Créer, inventer',e:'🎨',p:{A:2}},{l:'Apprendre, découvrir',e:'🔭',p:{I:2}},{l:'Un métier stable et sûr',e:'🛡️',p:{C:2}},{l:'De l\'action, de l\'aventure',e:'🔥',p:{avt:2,R:1}}]},
+{id:'e2',s:4,k:'pick',e:'🎓',q:"Après le bac, des études de combien de temps te paraissent OK ?",o:[{l:'Courtes (0 à 3 ans)',e:'🏃',p:{}},{l:'Moyennes (3 à 5 ans)',e:'🚶',p:{}},{l:'Longues (6 ans et plus) si c\'est pour mon rêve',e:'🧗',p:{}},{l:'Je ne sais pas encore',e:'🤷',p:{}}]}
+];
+const PREF=[3,5,99,null];
+
+const M=[
+{id:'veto',e:'🐾',n:'Vétérinaire',c:'ISR',t:['ani','san','sci'],d:"Soigne, opère et vaccine les animaux (compagnie, ferme, faune sauvage) et veille à la sécurité des aliments.",niv:'Bac+6',y:6,v:'G',spe:['SVT','Physique-chimie','Maths'],pb:[["Concours commun post-bac des 4 écoles nationales vétérinaires, sur Parcoursup (dossier puis entretiens) — très sélectif",0],["6 ans en école nationale vétérinaire (Maisons-Alfort, Lyon, Nantes ou Toulouse) → diplôme d'État de docteur vétérinaire",6]],o:"Autres voies : prépa BCPST (2 ans) puis concours ; BTSA ou BUT puis concours ; école privée UniLaSalle à Rouen (frais élevés) ; études vétérinaires dans un autre pays européen.",x:["Bénévolat dans un refuge ou une association de protection animale","Stage chez un vétérinaire, dans une ferme ou un centre de soins de la faune","Club sciences ou SVT, magazines nature"],st:"une clinique vétérinaire, un refuge ou un parc animalier",alt:['asv','soigneur','biologiste','agri']},
+{id:'asv',e:'🐕',n:'Auxiliaire spécialisé·e vétérinaire',c:'SRC',t:['ani','san'],d:"Bras droit du vétérinaire : accueil, soins aux animaux hospitalisés, aide en consultation et au bloc.",niv:'Bac',y:2,v:'G',spe:['SVT','Physique-chimie','SES'],pb:[["Formation d'ASV, souvent en alternance (1 à 2 ans), accessible avec le bac",2]],o:"On peut aussi passer par un bac pro du domaine animal ou un bac STAV au lycée agricole.",x:["Bénévolat dans un refuge","Garder les animaux des voisins","Stage en clinique vétérinaire"],st:"une clinique vétérinaire",alt:['veto','soigneur']},
+{id:'soigneur',e:'🦒',n:'Soigneur·se animalier',c:'RSI',t:['ani','nat'],d:"Nourrit, soigne et observe les animaux d'un zoo, d'un refuge ou d'un élevage, et entretient leurs enclos.",niv:'Bac à Bac+2',y:2,v:'G',vt:'STAV',spe:['SVT','Biologie-écologie','SES'],pb:[["Bac pro ou bac STAV (lycée agricole), puis BTSA ou certificat de spécialisation « soigneur de parc zoologique » (1 an)",2]],o:"La concurrence est forte dans les zoos : l'expérience (stages, bénévolat) fait la différence.",x:["Bénévolat dans un refuge ou une ferme pédagogique","Club nature, observation des oiseaux","Stage dans un parc animalier"],st:"un parc animalier, une ferme pédagogique ou un refuge",alt:['asv','agri','garde']},
+{id:'biologiste',e:'🧬',n:'Chercheur·se en biologie, éthologue',c:'IRA',t:['sci','ani','nat'],d:"Étudie le vivant (comportement des animaux, maladies, écosystèmes) en laboratoire ou sur le terrain.",niv:'Bac+8',y:8,v:'G',spe:['SVT','Physique-chimie','Maths'],pb:[["Licence sciences de la vie",3],["Master (écologie, éthologie, biologie…)",2],["Doctorat (thèse de recherche)",3]],o:"On peut aussi devenir technicien·ne ou ingénieur·e de laboratoire avec un BUT (Bac+3) ou une école d'ingénieurs.",x:["Club sciences, Fête de la science","Tenir un carnet d'observation de la nature","Concours scientifiques (CGénial, Olympiades…)"],st:"un laboratoire, un muséum ou une réserve naturelle",alt:['veto','meteo','archeo']},
+{id:'agri',e:'🚜',n:'Agriculteur·rice, éleveur·se',c:'REC',t:['nat','ani','biz'],d:"Cultive, élève des animaux et gère son exploitation comme une petite entreprise.",niv:'Bac+2',y:2,v:'G',vt:'STAV',spe:['SVT','Biologie-écologie','SES'],pb:[["Bac pro agricole ou bac STAV, puis BTSA (gestion d'entreprise agricole) — 2 ans",2]],o:"Un diplôme agricole est en général demandé pour obtenir les aides à l'installation.",x:["Stages dans une ferme","Potager ou jardin","Visiter le Salon de l'agriculture"],st:"une exploitation agricole",alt:['soigneur','paysagiste','garde']},
+{id:'garde',e:'🦌',n:'Inspecteur·rice de l\'environnement',c:'RIS',t:['nat','ani','jus','avt'],d:"Protège la faune et la flore sur le terrain : surveille, compte les espèces et peut verbaliser les infractions.",niv:'Bac+2/3',y:3,v:'G',spe:['SVT','Biologie-écologie','HGGSP'],pb:[["BTSA gestion et protection de la nature (2 ans) ou licence d'écologie (3 ans)",3],["Concours de technicien·ne de l'environnement (OFB, parcs nationaux) puis formation",1]],o:"Proches : agent de l'ONF, animateur·rice nature, garde de réserve naturelle.",x:["Club nature, sorties ornithologiques","Chantiers nature bénévoles","Bonne condition physique"],st:"un parc naturel, l'Office français de la biodiversité ou une réserve",alt:['soigneur','biologiste','gendarme']},
+{id:'magistrat',e:'⚖️',n:'Magistrat·e (juge, procureur·e)',c:'IES',t:['jus','enq'],d:"Le procureur dirige les enquêtes et défend l'intérêt de la société ; le juge tranche les conflits et décide des peines.",niv:'Bac+7',y:7,v:'G',spe:['HGGSP','SES','HLP'],pb:[["Licence puis master 1 de droit, ou diplôme d'IEP (Sciences Po) — 4 ans minimum",4],["Préparation (institut d'études judiciaires, prépa Talents) puis concours de l'ENM",1],["31 mois de formation rémunérée à l'École nationale de la magistrature (Bordeaux)",3]],o:"Métiers proches accessibles plus tôt : greffier·ère (concours après Bac+2), officier·ère de police, avocat·e.",x:["Assister à une audience publique au tribunal (ouvert à tous)","Club débat, concours d'éloquence, journal du collège","Lire des romans et BD d'enquête, suivre l'actualité"],st:"un tribunal ou un cabinet d'avocats",alt:['avocat','greffier','commissaire','pts']},
+{id:'avocat',e:'👩‍⚖️',n:'Avocat·e',c:'ESI',t:['jus','biz'],d:"Conseille ses clients et les défend devant le tribunal en plaidant leur cause.",niv:'Bac+6/7',y:7,v:'G',spe:['HGGSP','SES','HLP'],pb:[["Licence puis master de droit",5],["Examen d'entrée à l'école d'avocats (CRFPA)",1],["18 mois d'école d'avocats → CAPA",2]],o:"Le droit mène aussi à juriste, notaire, magistrat·e, commissaire de police.",x:["Club théâtre ou débat pour la prise de parole","Assister à un procès public","Concours d'éloquence"],st:"un cabinet d'avocats ou un tribunal",alt:['magistrat','greffier','detective']},
+{id:'commissaire',e:'🕴️',n:'Commissaire de police',c:'EIS',t:['jus','enq','avt'],d:"Dirige un service de police, organise les enquêtes et encadre des équipes d'enquêteurs.",niv:'Bac+5',y:7,v:'G',spe:['HGGSP','SES','Maths'],pb:[["Master (droit, sciences politiques…)",5],["Concours de commissaire puis formation rémunérée à l'École nationale supérieure de la police (environ 2 ans)",2]],o:"On peut aussi entrer comme gardien·ne de la paix ou officier·ère, puis évoluer par concours internes.",x:["Sport régulier (épreuves physiques au concours)","Cadets de la République, préparation militaire","Club débat, lecture de l'actualité"],st:"un commissariat",alt:['officier','magistrat','gendarme']},
+{id:'officier',e:'🔍',n:'Officier·ère de police (enquêteur·rice)',c:'ERI',t:['enq','jus','avt','spo'],d:"Mène des enquêtes judiciaires, interroge, analyse les preuves et encadre des gardiens de la paix.",niv:'Bac+3',y:5,v:'G',spe:['HGGSP','SES','SVT'],pb:[["Licence (droit, psychologie, sciences…) — 3 ans",3],["Concours d'officier de police puis formation rémunérée à l'ENSP (environ 18 mois)",2]],o:"Accès aussi dès le bac comme gardien·ne de la paix, avec possibilité de devenir enquêteur·rice ensuite.",x:["Sport régulier","Cadets de la République","Jeux d'enquête, escape games"],st:"un commissariat",alt:['gardien','commissaire','pts']},
+{id:'gardien',e:'👮',n:'Gardien·ne de la paix',c:'RSE',t:['jus','avt','spo'],d:"Protège la population, patrouille, intervient en urgence et peut se spécialiser (maître-chien, motard, enquête…).",niv:'Bac',y:1,v:'G',spe:['HGGSP','SES','EPPCS'],pb:[["Concours de gardien de la paix (avec le bac) puis 12 mois d'école de police rémunérée",1]],o:"Spécialités possibles ensuite : brigade cynophile, police scientifique, brigade des mineurs, plongeur…",x:["Sport régulier","Cadets de la République","Secourisme (PSC1)"],st:"un commissariat",alt:['officier','gendarme','pompier']},
+{id:'gendarme',e:'🎖️',n:'Gendarme',c:'RSE',t:['jus','avt','spo','nat'],d:"Militaire qui assure la sécurité, surtout à la campagne : enquêtes, sécurité routière, secours en montagne.",niv:'Bac',y:1,v:'G',spe:['HGGSP','SES','EPPCS'],pb:[["Concours de sous-officier de gendarmerie (avec le bac) puis environ 1 an d'école",1]],o:"Possible avant le bac comme gendarme adjoint volontaire ; officier de gendarmerie avec un master.",x:["Sport régulier","Préparation militaire gendarmerie (dès 17 ans)","Secourisme (PSC1)"],st:"une brigade de gendarmerie",alt:['gardien','garde','militaire']},
+{id:'pts',e:'🧪',n:'Technicien·ne de police scientifique',c:'IRC',t:['enq','sci','jus'],d:"Relève les traces et indices (empreintes, ADN, fibres) sur les scènes d'infraction et les analyse.",niv:'Bac à Bac+3',y:3,v:'G',spe:['SVT','Physique-chimie','Maths'],pb:[["Licence ou BUT scientifique conseillé (biologie, chimie)",3],["Concours de technicien·ne de police technique et scientifique (accessible dès le bac) puis formation",1]],o:"Avec un master scientifique : ingénieur·e de police scientifique en laboratoire.",x:["Kits d'expériences, club sciences","Jeux d'enquête, escape games","Visite d'un laboratoire"],st:"un laboratoire ou un service de police",alt:['officier','legiste','biologiste']},
+{id:'legiste',e:'🩻',n:'Médecin légiste',c:'ISR',t:['san','enq','sci'],d:"Médecin qui examine victimes et défunts pour aider la justice à comprendre ce qui s'est passé.",niv:'Bac+10',y:10,v:'G',spe:['SVT','Physique-chimie','Maths'],pb:[["Études de médecine (PASS ou L.AS puis formation)",6],["Internat en médecine légale",4]],o:"Proches : technicien·ne de police scientifique, infirmier·ère.",x:["Secourisme (PSC1)","Club sciences","Lectures sur les enquêtes scientifiques"],st:"un hôpital ou un laboratoire",alt:['medecin','pts','officier']},
+{id:'greffier',e:'📜',n:'Greffier·ère',c:'CSE',t:['jus'],d:"Garant de la procédure au tribunal : assiste le juge, rédige les actes et accueille le public.",niv:'Bac+2',y:4,v:'G',spe:['HGGSP','SES','HLP'],pb:[["Bac+2 minimum (droit conseillé)",2],["Concours de greffier puis 18 mois rémunérés à l'École nationale des greffes (Dijon)",2]],o:"Évolution possible vers directeur·rice des services de greffe, voire magistrat·e.",x:["Assister à une audience publique","Club débat","Délégué·e de classe"],st:"un tribunal",alt:['magistrat','avocat']},
+{id:'detective',e:'🕵️',n:'Détective privé·e',c:'IEC',t:['enq','jus'],d:"Mène des enquêtes pour des particuliers ou des entreprises (fraudes, recherches de personnes) dans le respect de la loi.",niv:'Bac+3',y:3,v:'G',spe:['HGGSP','SES','HLP'],pb:[["Formation reconnue d'agent de recherches privées (par ex. licence professionnelle)",3],["Agrément obligatoire délivré par le CNAPS",0]],o:"Proches : officier·ère de police, douanier·ère, journaliste d'investigation.",x:["Jeux d'enquête","Romans policiers","Apprendre à rédiger des comptes rendus clairs"],st:"un cabinet de détectives ou un service juridique",alt:['officier','journaliste','douanier']},
+{id:'douanier',e:'🛃',n:'Douanier·ère',c:'CER',t:['jus','enq','voy'],d:"Contrôle les marchandises aux frontières, lutte contre les trafics et la contrefaçon (ports, aéroports, brigades).",niv:'Bac à Bac+3',y:2,v:'G',spe:['HGGSP','SES','LLCER'],pb:[["Concours selon le grade visé (agent, contrôleur avec le bac, inspecteur à Bac+3), puis formation rémunérée",1]],o:"Spécialités : maître-chien, garde-côte, enquêteur·rice des douanes.",x:["Langues étrangères","Sport","Échanges scolaires"],st:"un bureau des douanes",alt:['gardien','detective','gendarme']},
+{id:'journaliste',e:'📰',n:'Journaliste',c:'AIS',t:['enq','art','voy'],d:"Enquête, vérifie les faits et raconte l'actualité (écrit, radio, télé, web).",niv:'Bac+5',y:5,v:'G',spe:['HLP','HGGSP','SES'],pb:[["Licence (lettres, histoire, science politique…)",3],["École de journalisme reconnue (concours) — 2 ans",2]],o:"Accès aussi par un BUT journalisme (Bac+3).",x:["Journal ou radio du collège","Faire des interviews, tenir un blog","Concours de reportage"],st:"une rédaction (journal, radio, télé)",alt:['detective','photographe','communication']},
+{id:'cyber',e:'🛡️',n:'Expert·e en cybersécurité',c:'ICR',t:['num','enq'],d:"Protège ordinateurs et réseaux contre les pirates et enquête sur les attaques informatiques.",niv:'Bac+5',y:5,v:'G',spe:['Maths','NSI','Physique-chimie'],pb:[["BUT informatique ou réseaux (3 ans), prépa ou licence",3],["Master ou école d'ingénieurs spécialisée en cybersécurité",2]],o:"Accessible aussi dès Bac+2/3 comme technicien·ne réseaux et sécurité.",x:["Apprendre à coder (Scratch puis Python)","Challenges de cybersécurité pour jeunes","Club informatique ou robotique"],st:"un service informatique ou une entreprise du numérique",alt:['dev','data','pts']},
+{id:'dev',e:'👩‍💻',n:'Développeur·se informatique',c:'IRC',t:['num','con'],d:"Conçoit et programme applications, sites web et logiciels.",niv:'Bac+3 à +5',y:3,v:'G',spe:['Maths','NSI','SI'],pb:[["BUT informatique (3 ans)",3],["Option : master ou école d'ingénieurs (2 ans de plus)",2]],o:"Écoles post-bac en 5 ans possibles, et beaucoup de formations en alternance.",x:["Scratch puis Python","Créer un petit jeu ou un site","Club code ou robotique"],st:"une entreprise du numérique",alt:['gamedev','cyber','data']},
+{id:'gamedev',e:'🎮',n:'Créateur·rice de jeux vidéo',c:'AIR',t:['num','art'],d:"Imagine les règles, les niveaux et l'univers d'un jeu (game designer) ou le programme.",niv:'Bac+3 à +5',y:5,v:'G',spe:['Maths','NSI','Arts'],pb:[["BUT MMI ou informatique, ou école spécialisée (attention aux frais) — 3 ans",3],["Master spécialisé, par ex. l'ENJMIN (école publique du jeu vidéo)",2]],o:"Domaine très concurrentiel : un portfolio de projets personnels compte beaucoup.",x:["Créer des jeux avec Scratch","Game jams pour jeunes","Dessin et écriture d'histoires"],st:"un studio de jeux vidéo",alt:['dev','graphiste']},
+{id:'ingenergie',e:'⚡',n:'Ingénieur·e énergie et climat',c:'IRE',t:['sci','nat','con'],d:"Invente des solutions pour produire et consommer l'énergie autrement (solaire, éolien, bâtiments économes).",niv:'Bac+5',y:5,v:'G',spe:['Maths','Physique-chimie','SI'],pb:[["Prépa scientifique (2 ans) ou cycle préparatoire intégré",2],["École d'ingénieurs (3 ans)",3]],o:"Accessible aussi par un BUT puis une école d'ingénieurs, ou en alternance.",x:["Club robotique ou sciences","Projet « maison économe »","Fête de la science"],st:"un bureau d'études ou une entreprise de l'énergie",alt:['electricien','ingenieur','meteo']},
+{id:'ingenieur',e:'🤖',n:'Ingénieur·e robotique, aéronautique',c:'IRE',t:['sci','con','num','avt'],d:"Invente et met au point robots, avions, fusées ou machines intelligentes.",niv:'Bac+5',y:5,v:'G',spe:['Maths','Physique-chimie','SI'],pb:[["Prépa scientifique (2 ans) ou cycle préparatoire intégré",2],["École d'ingénieurs (3 ans)",3]],o:"Accessible aussi via un BUT génie mécanique puis une école d'ingénieurs.",x:["Club robotique (First Lego League…)","Modélisme, impression 3D","Fête de la science"],st:"une entreprise industrielle ou un laboratoire",alt:['ingenergie','dev','pilote']},
+{id:'astro',e:'🔭',n:'Astrophysicien·ne',c:'IRA',t:['sci','avt'],d:"Étudie les étoiles, les planètes et l'Univers grâce aux télescopes et aux calculs.",niv:'Bac+8',y:8,v:'G',spe:['Maths','Physique-chimie','NSI'],pb:[["Licence de physique ou prépa",3],["Master d'astrophysique",2],["Doctorat",3]],o:"Proches : ingénieur·e spatial·e, météorologue, médiateur·rice scientifique.",x:["Club d'astronomie, Nuits des étoiles","Olympiades de physique","Visiter un planétarium"],st:"un observatoire ou un laboratoire",alt:['ingenieur','meteo','biologiste']},
+{id:'meteo',e:'🌦️',n:'Météorologue, climatologue',c:'ICR',t:['sci','nat','num'],d:"Analyse les données du ciel et des océans pour prévoir le temps et étudier le climat.",niv:'Bac+5',y:5,v:'G',spe:['Maths','Physique-chimie','NSI'],pb:[["Prépa scientifique (2 ans) ou licence de physique",2],["École nationale de la météorologie (Toulouse) ou master climat",3]],o:"Technicien·ne météo accessible avec des études plus courtes, par concours.",x:["Station météo maison, relevés","Club sciences","Lectures sur le climat"],st:"Météo-France ou un labo du climat",alt:['astro','ingenergie','data']},
+{id:'medecin',e:'🩺',n:'Médecin',c:'ISR',t:['san','sci'],d:"Examine, diagnostique et soigne les patients (généraliste, pédiatre, chirurgien…).",niv:'Bac+9 à +12',y:9,v:'G',spe:['SVT','Physique-chimie','Maths'],pb:[["1re année PASS ou L.AS (accès sélectif aux études de santé)",1],["Formation en médecine (5 ans de plus)",5],["Internat selon la spécialité (3 à 6 ans)",4]],o:"La même première année ouvre aussi pharmacie, dentaire, sage-femme, kinésithérapie.",x:["Secourisme (PSC1)","Bénévolat associatif","Club SVT"],st:"un cabinet médical ou un hôpital",alt:['infirmier','sagefemme','kine','legiste']},
+{id:'infirmier',e:'💉',n:'Infirmier·ère',c:'SIR',t:['san'],d:"Soigne et surveille les patients, fait injections et pansements, rassure les familles.",niv:'Bac+3',y:3,v:'G',vt:'ST2S',spe:['SVT','Physique-chimie','SES'],pb:[["Institut de formation en soins infirmiers (IFSI), sur Parcoursup — 3 ans",3]],o:"Spécialisations ensuite : puériculture, bloc opératoire, anesthésie, pratique avancée.",x:["Secourisme (PSC1)","Bénévolat (Croix-Rouge jeunesse…)","Garde d'enfants"],st:"un hôpital, un EHPAD ou un cabinet infirmier",alt:['medecin','sagefemme','kine']},
+{id:'kine',e:'🦴',n:'Kinésithérapeute',c:'SRI',t:['san','spo'],d:"Aide les patients à retrouver leurs mouvements après une blessure ou une opération, accompagne des sportifs.",niv:'Bac+5',y:5,v:'G',spe:['SVT','Physique-chimie','EPPCS'],pb:[["1re année : PASS, L.AS ou STAPS selon l'institut",1],["Institut de formation en masso-kinésithérapie (4 ans)",4]],o:"Proches : enseignant·e en activité physique adaptée (STAPS), ergothérapeute.",x:["Club de sport","Secourisme (PSC1)","Bénévolat dans un club"],st:"un cabinet de kiné ou un centre de rééducation",alt:['profsport','infirmier','medecin']},
+{id:'sagefemme',e:'👶',n:'Sage-femme, maïeuticien',c:'SIR',t:['san'],d:"Suit les grossesses, réalise les accouchements et accompagne les jeunes parents.",niv:'Bac+5',y:5,v:'G',spe:['SVT','Physique-chimie','Maths'],pb:[["1re année PASS ou L.AS",1],["École de sages-femmes (4 ans, durée en cours d'allongement)",4]],o:"Proches : infirmier·ère puériculteur·rice, auxiliaire de puériculture.",x:["Secourisme","Garde d'enfants","Club SVT"],st:"une maternité",alt:['infirmier','medecin']},
+{id:'pompier',e:'🚒',n:'Sapeur-pompier professionnel',c:'RSE',t:['avt','san','spo'],d:"Intervient sur les incendies, accidents et secours à la personne, de jour comme de nuit.",niv:'Concours',y:1,v:'G',spe:['SVT','Physique-chimie','EPPCS'],pb:[["Concours de sapeur-pompier professionnel (épreuves sportives importantes), puis formation",1]],o:"On peut devenir jeune sapeur-pompier (JSP) dès le collège, puis pompier volontaire à 16 ans : la meilleure préparation.",x:["S'inscrire chez les jeunes sapeurs-pompiers (JSP)","Sport régulier : course, natation","Secourisme (PSC1)"],st:"une caserne de pompiers",alt:['gardien','gendarme','infirmier']},
+{id:'militaire',e:'🪖',n:'Officier·ère des armées',c:'ERS',t:['avt','spo','voy'],d:"Commande des équipes dans l'Armée de terre, la Marine ou l'Armée de l'air et de l'espace.",niv:'Bac+5',y:5,v:'G',spe:['Maths','Physique-chimie','HGGSP'],pb:[["Classe prépa (2 ans), parfois en lycée militaire",2],["Grande école militaire : Saint-Cyr, École navale, École de l'air et de l'espace (3 ans, rémunérés)",3]],o:"Accès aussi comme sous-officier·ère avec le bac, puis évolution.",x:["Préparation militaire (dès 16 ans)","Sport, scoutisme","Cadets de la défense"],st:"un régiment ou une base",alt:['gendarme','pilote','commissaire']},
+{id:'pilote',e:'✈️',n:'Pilote de ligne',c:'RIE',t:['avt','voy','sci'],d:"Pilote des avions de passagers, prépare les vols et veille à la sécurité à bord.",niv:'Bac+2 à +5',y:5,v:'G',spe:['Maths','Physique-chimie','LLCER'],pb:[["Bac+2 scientifique (prépa, licence) puis concours de l'ENAC",2],["Formation de pilote (théorie et heures de vol), environ 2 à 3 ans",3]],o:"Autres voies : programmes « cadets » de compagnies, écoles privées (très coûteuses), armée de l'air.",x:["Brevet d'initiation aéronautique (BIA)","Aéroclub","Anglais renforcé"],st:"un aéroport ou un aéroclub",alt:['ingenieur','militaire']},
+{id:'architecte',e:'🏛️',n:'Architecte',c:'AIR',t:['art','con'],d:"Imagine et dessine des bâtiments, puis suit leur construction.",niv:'Bac+6',y:6,v:'G',spe:['Maths','Arts','Physique-chimie'],pb:[["École nationale supérieure d'architecture (licence 3 ans + master 2 ans)",5],["Habilitation à exercer en nom propre (HMONP), 1 an",1]],o:"Proches : architecte d'intérieur, urbaniste, dessinateur·rice en bâtiment (BTS).",x:["Dessin, maquettes, Minecraft créatif","Journées du patrimoine","Atelier arts plastiques"],st:"un cabinet d'architecte",alt:['paysagiste','graphiste','ingenergie']},
+{id:'graphiste',e:'🖌️',n:'Graphiste, illustrateur·rice',c:'ARE',t:['art','num'],d:"Crée images, logos, affiches, BD ou animations pour faire passer une idée.",niv:'Bac+3',y:3,v:'G',vt:'STD2A',spe:['Arts','HLP','NSI'],pb:[["DN MADe (diplôme national des métiers d'art et du design), 3 ans",3]],o:"Possibilité de poursuivre en école des beaux-arts ou en master (Bac+5).",x:["Carnet de croquis","Atelier BD ou dessin","Dessin numérique"],st:"une agence de communication ou un studio",alt:['gamedev','photographe','architecte']},
+{id:'cuisinier',e:'👨‍🍳',n:'Chef·fe cuisinier·ère',c:'RAE',t:['cui','art','biz'],d:"Crée des recettes, prépare les plats et dirige une brigade en cuisine.",niv:'CAP à Bac+2',y:2,v:'P',spe:[],pb:[["Après le bac pro : BTS management en hôtellerie-restauration (2 ans), utile pour diriger ou ouvrir un restaurant",2]],o:"Voie pro dès la 3e : CAP ou bac pro cuisine, souvent en apprentissage. Voie techno possible : bac STHR.",x:["Cuisiner en famille chaque semaine","Concours de cuisine pour jeunes","Stage dans un restaurant"],st:"un restaurant",alt:['patissier','entrepreneur']},
+{id:'patissier',e:'🎂',n:'Pâtissier·ère',c:'RAC',t:['cui','art'],d:"Prépare gâteaux, viennoiseries et chocolats avec précision et créativité.",niv:'CAP à Bac+2',y:2,v:'P',spe:[],pb:[["Après le CAP ou le bac pro : mention complémentaire, brevet technique des métiers (BTM) ou BTS",2]],o:"Voie pro dès la 3e : CAP pâtissier, souvent en apprentissage.",x:["Pâtisser régulièrement","Concours jeunes pâtissiers","Stage en pâtisserie"],st:"une pâtisserie",alt:['cuisinier','entrepreneur']},
+{id:'menuisier',e:'🪚',n:'Menuisier·ère, ébéniste',c:'RAC',t:['con','art'],d:"Fabrique et pose meubles, escaliers, portes et charpentes en bois.",niv:'CAP à Bac+3',y:2,v:'P',spe:[],pb:[["Après le CAP ou le bac pro : brevet des métiers d'art ou BTS (2 ans), voire DN MADe",2]],o:"Les Compagnons du Devoir proposent un tour de France en apprentissage.",x:["Bricolage avec un adulte","Atelier bois","Stage chez un artisan"],st:"un atelier de menuiserie",alt:['electricien','architecte']},
+{id:'electricien',e:'🔌',n:'Technicien·ne énergies renouvelables',c:'RIC',t:['con','nat','sci'],d:"Installe et entretient panneaux solaires, pompes à chaleur, éoliennes et installations électriques.",niv:'Bac à Bac+2',y:2,v:'P',spe:[],pb:[["BTS (électrotechnique, fluides-énergies-domotique…) ou BUT — 2 à 3 ans",2]],o:"Voie pro : CAP électricien ou bac pro métiers de l'électricité. Voie techno : bac STI2D. Secteur qui recrute beaucoup.",x:["Kits électroniques, Arduino","Bricolage avec un adulte","Stage dans une entreprise d'installation"],st:"une entreprise d'électricité ou de chauffage",alt:['ingenergie','mecanicien','menuisier']},
+{id:'mecanicien',e:'🔧',n:'Mécanicien·ne auto, moto',c:'RIC',t:['con'],d:"Diagnostique les pannes et répare voitures, motos ou engins, de plus en plus électriques.",niv:'CAP à Bac+2',y:2,v:'P',spe:[],pb:[["Après le bac pro : BTS maintenance des véhicules (2 ans)",2]],o:"Voie pro : CAP ou bac pro maintenance des véhicules, souvent en apprentissage.",x:["Réparer son vélo","Karting, modélisme","Stage dans un garage"],st:"un garage",alt:['electricien','ingenieur']},
+{id:'paysagiste',e:'🌳',n:'Paysagiste',c:'RAI',t:['nat','art','con'],d:"Crée et entretient parcs et jardins, ou conçoit les espaces verts des villes.",niv:'Bac+2 à +5',y:2,v:'G',vt:'STAV',spe:['SVT','Biologie-écologie','Arts'],pb:[["BTSA aménagements paysagers (2 ans)",2],["Option : école de paysage (Bac+5) pour concevoir de grands projets",3]],o:"Voie pro : CAPA ou bac pro aménagements paysagers.",x:["Potager ou jardin","Club nature","Dessiner des plans de jardin"],st:"une entreprise du paysage ou un service espaces verts",alt:['agri','architecte','garde']},
+{id:'prof',e:'🧑‍🏫',n:'Professeur·e des écoles',c:'SAC',t:[],d:"Enseigne toutes les matières aux enfants de maternelle et d'élémentaire.",niv:'Bac+5',y:5,v:'G',spe:['SES','HLP','Maths'],pb:[["Licence (3 ans), idéalement avec un parcours préparatoire au professorat",3],["Concours de professeur des écoles puis formation rémunérée (modalités en cours de réforme, à vérifier)",2]],o:"Proches : animateur·rice, éducateur·rice de jeunes enfants.",x:["Aider des plus jeunes aux devoirs","BAFA dès 16 ans","Animer des ateliers"],st:"une école primaire",alt:['educ','profsport','psychologue']},
+{id:'profsport',e:'🏅',n:'Prof d\'EPS, coach sportif',c:'SRE',t:['spo'],d:"Fait pratiquer le sport, entraîne et transmet le goût de l'effort.",niv:'Bac+2 à +5',y:5,v:'G',spe:['SVT','EPPCS','SES'],pb:[["Licence STAPS (3 ans)",3],["Master MEEF + concours CAPEPS pour devenir prof (2 ans)",2]],o:"Coach sportif : BPJEPS (environ 1 an), accessible après le bac.",x:["Club de sport, compétitions","Arbitrage jeune","Aider à entraîner les plus petits"],st:"un club sportif ou un collège",alt:['kine','pompier','prof']},
+{id:'psychologue',e:'🧠',n:'Psychologue',c:'SIA',t:['san','enq'],d:"Écoute et accompagne les personnes en difficulté, ou étudie le comportement humain.",niv:'Bac+5',y:5,v:'G',spe:['SES','SVT','HLP'],pb:[["Licence de psychologie (3 ans)",3],["Master de psychologie (2 ans, sélectif)",2]],o:"Spécialisations possibles : psychologie de l'enfant, psychologie judiciaire ou criminologie.",x:["Lectures sur le cerveau","Médiation entre élèves","Bénévolat"],st:"un hôpital, un centre médico-psychologique ou un établissement scolaire",alt:['educ','infirmier','prof']},
+{id:'educ',e:'🫶',n:'Éducateur·rice spécialisé·e',c:'SAE',t:['jus'],d:"Accompagne des jeunes ou des adultes en difficulté pour les aider à trouver leur place.",niv:'Bac+3',y:3,v:'G',vt:'ST2S',spe:['SES','HLP','HGGSP'],pb:[["Diplôme d'État d'éducateur spécialisé (DEES), 3 ans, sur Parcoursup",3]],o:"À la Protection judiciaire de la jeunesse, des éducateurs suivent des mineurs confiés par la justice (sur concours).",x:["BAFA dès 16 ans","Bénévolat associatif","Délégué·e de classe, médiation"],st:"une association, un foyer ou un service social",alt:['psychologue','prof','greffier']},
+{id:'entrepreneur',e:'🚀',n:'Entrepreneur·e',c:'ECS',t:['biz'],d:"Crée et dirige sa propre entreprise : trouver des clients, gérer l'argent, recruter.",niv:'Variable',y:5,v:'G',spe:['SES','Maths','HGGSP'],pb:[["École de commerce ou d'ingénieurs, ou formation dans son futur métier",5]],o:"Beaucoup d'entrepreneurs ont d'abord appris un métier (artisan, ingénieur, cuisinier…).",x:["Mini-entreprise au collège ou au lycée","Vendre ses créations","Histoires d'entrepreneurs"],st:"une start-up ou une petite entreprise",alt:['communication','comptable','cuisinier']},
+{id:'communication',e:'📣',n:'Chargé·e de communication',c:'EAC',t:['biz','art','num'],d:"Fait connaître une marque, une association ou une ville : réseaux sociaux, campagnes, événements.",niv:'Bac+3 à +5',y:5,v:'G',spe:['SES','HLP','LLCER'],pb:[["BUT information-communication ou licence (3 ans)",3],["Master ou école de commerce (2 ans)",2]],o:"Proches : community manager, organisateur·rice d'événements.",x:["Journal du collège","Créer des affiches","Organiser un événement"],st:"une agence ou un service communication",alt:['journaliste','entrepreneur','graphiste']},
+{id:'comptable',e:'📊',n:'Expert·e-comptable',c:'CEI',t:['biz'],d:"Tient et vérifie les comptes des entreprises et les conseille sur leur gestion.",niv:'Bac+8',y:8,v:'G',vt:'STMG',spe:['Maths','SES','HGGSP'],pb:[["DCG (3 ans)",3],["DSCG (2 ans)",2],["Stage de 3 ans puis diplôme d'expertise comptable",3]],o:"Accès plus court : comptable avec un BTS ou un BUT (Bac+2/3).",x:["Suivre son argent de poche dans un tableau","Mini-entreprise","Jeux de stratégie et de gestion"],st:"un cabinet comptable",alt:['entrepreneur','data']},
+{id:'data',e:'📈',n:'Data scientist',c:'ICE',t:['num','sci'],d:"Fait parler de grandes masses de données pour aider à décider (santé, sport, climat…).",niv:'Bac+5',y:5,v:'G',spe:['Maths','NSI','SES'],pb:[["Licence de maths ou d'informatique, BUT science des données, ou prépa",3],["Master ou école d'ingénieurs en données et IA",2]],o:"Proches : analyste de données (Bac+3), développeur·se.",x:["Python","Statistiques sur son sport préféré","Concours de maths"],st:"une entreprise du numérique",alt:['dev','cyber','comptable']},
+{id:'musicien',e:'🎸',n:'Musicien·ne',c:'AES',t:['art'],d:"Joue, compose ou enseigne la musique, sur scène ou en studio.",niv:'Variable',y:3,v:'G',spe:['Arts','HLP','LLCER'],pb:[["Conservatoire, licence de musicologie ou école supérieure de musique (sur concours)",3]],o:"Beaucoup combinent scène et enseignement ; les métiers du son sont aussi possibles (BTS audiovisuel).",x:["Instrument au conservatoire","Groupe de musique, chorale","Scènes ouvertes"],st:"une salle de concert ou un studio",alt:['acteur','prof','graphiste']},
+{id:'acteur',e:'🎭',n:'Comédien·ne',c:'AES',t:['art'],d:"Interprète des rôles au théâtre, au cinéma ou en doublage.",niv:'Variable',y:3,v:'G',spe:['Arts','HLP','LLCER'],pb:[["Conservatoire ou cours d'art dramatique, puis écoles nationales de théâtre (sur concours, environ 3 ans)",3]],o:"Métier précaire : une seconde compétence est conseillée.",x:["Club théâtre","Option théâtre au lycée","Stages d'improvisation"],st:"un théâtre",alt:['musicien','communication','prof']},
+{id:'photographe',e:'📷',n:'Photographe, vidéaste',c:'ARE',t:['art','voy','num'],d:"Raconte des histoires en images : reportage, nature, documentaire.",niv:'Bac+2 à +5',y:3,v:'G',spe:['Arts','HLP','NSI'],pb:[["BTS métiers de l'audiovisuel ou photographie (2 ans), ou école nationale sur concours",3]],o:"Voie pro possible : bac pro photographie.",x:["Faire des photos chaque semaine","Monter des vidéos","Concours photo jeunes"],st:"un studio ou une rédaction",alt:['journaliste','graphiste']},
+{id:'archeo',e:'🏺',n:'Archéologue',c:'IRA',t:['sci','enq','avt','nat'],d:"Fouille le sol pour retrouver et comprendre les traces des civilisations passées.",niv:'Bac+5 à +8',y:5,v:'G',spe:['HGGSP','SVT','HLP'],pb:[["Licence d'histoire de l'art et archéologie (3 ans)",3],["Master d'archéologie (2 ans), parfois doctorat",2]],o:"Chantiers de fouilles bénévoles possibles à partir de 16-18 ans.",x:["Musées, Journées de l'archéologie","Lectures d'histoire","Club patrimoine"],st:"un musée ou un service d'archéologie",alt:['biologiste','journaliste']},
+{id:'guide',e:'🗺️',n:'Guide nature, tourisme',c:'SER',t:['voy','nat','avt'],d:"Fait découvrir une région, la montagne ou la mer à des groupes de visiteurs.",niv:'Bac+2',y:2,v:'G',spe:['LLCER','HGGSP','SVT'],pb:[["BTS tourisme, BPJEPS ou diplôme d'accompagnateur en montagne (environ 2 ans)",2]],o:"Les langues étrangères sont un grand atout.",x:["Randonnée, scoutisme","Langues étrangères","Raconter l'histoire de sa ville"],st:"un office de tourisme ou un parc naturel",alt:['garde','journaliste','profsport']}
+];
+const MB=Object.fromEntries(M.map(m=>[m.id,m]));
+const SPE2COL={Maths:'maths','Physique-chimie':'physique-chimie',SVT:'SVT',NSI:'technologie',SI:'technologie',SES:'histoire-géo',HGGSP:'histoire-géo et EMC',HLP:'français',LLCER:'langues',Arts:'arts',EPPCS:'EPS','Biologie-écologie':'SVT'};
+
+const cur=()=>mem.profiles.find(p=>p.id===mem.cur);
+function compute(ans){
+  const got={},max={};const add=(o,p,m)=>{for(const k in p)o[k]=(o[k]||0)+p[k]*m};
+  for(const q of Q){const a=ans[q.id];
+    if(q.k==='rate'){add(max,q.p,1);if(a!=null)add(got,q.p,RATE[a].m)}
+    else{const os=q.k==='duo'?[q.a,q.b]:q.o;const ks=new Set(os.flatMap(o=>Object.keys(o.p)));
+      ks.forEach(k=>{const vals=os.map(o=>o.p[k]||0).sort((x,y)=>y-x);max[k]=(max[k]||0)+(q.k==='multi'?vals.slice(0,q.max).reduce((s,v)=>s+v,0):vals[0])});
+      if(q.k==='multi')(a||[]).forEach(i=>add(got,os[i].p,1));else if(a!=null)add(got,os[a].p,1)}}
+  const sc={};for(const k in max)sc[k]=max[k]?Math.min(1,(got[k]||0)/max[k]):0;return sc}
+function fit(m,sc){const w=[3,2,1];let r=0,ws=0;[...m.c].forEach((L,i)=>{r+=w[i]*(sc[L]||0);ws+=w[i]});r/=ws;
+  const t=m.t.length?m.t.reduce((s,k)=>s+(sc[k]||0),0)/m.t.length:r;return Math.max(3,Math.min(99,Math.round(100*Math.sqrt(.6*r+.4*t))))}
+const ranked=p=>M.map(m=>({m,v:fit(m,p.res.sc)})).sort((a,b)=>b.v-a.v);
+const codeOf=sc=>'RIASEC'.split('').sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
+function xpOf(p){const n=Object.keys(p.ans||{}).length;const g=Object.values(p.done||{}).filter(Boolean).length;return n*10+(p.res?100:0)+(p.ch?50:0)+g*25}
+const schoolStart=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear():d.getFullYear()-1};
+
+const draws=new Map();
+const ro=new ResizeObserver(es=>es.forEach(e=>{const f=draws.get(e.target);if(f)f()}));
+function radar(svg,items,opt){
+  const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const n=items.length,cx=W/2,cy=H/2,nar=W<460;
+    const pad=opt.small?(nar?34:44):(nar?52:84);const R=Math.max(40,Math.min(W/2,H/2)-pad);
+    const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+    let g='';[.25,.5,.75,1].forEach(f=>{g+=`<polygon class="ring" points="${items.map((_,i)=>pt(i,R*f).join(',')).join(' ')}"/>`});
+    items.forEach((_,i)=>{const[x,y]=pt(i,R);g+=`<line class="axis" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`});
+    const poly=items.map((it,i)=>pt(i,R*it.v/100).join(',')).join(' ');
+    g+=`<polygon points="${poly}" fill="${opt.col}" fill-opacity=".28" stroke="${opt.col}" stroke-width="3" stroke-linejoin="round"/>`;
+    items.forEach((it,i)=>{const[x,y]=pt(i,R*it.v/100);g+=`<circle cx="${x}" cy="${y}" r="5" fill="${opt.col}"/>`});
+    items.forEach((it,i)=>{const[x,y]=pt(i,R+(opt.small?16:22));const c=Math.cos(-Math.PI/2+i*2*Math.PI/n);const an=Math.abs(c)<.3?'middle':c>0?'start':'end';
+      let nm=it.lab;const lim=nar?11:18;if(nm.length>lim)nm=nm.slice(0,lim-1)+'…';
+      const fs=opt.small?13:(nar?12:14);
+      g+=`<g class="rlab" data-i="${i}"><text x="${x}" y="${y-(opt.small?2:10)}" text-anchor="${an}" font-size="${opt.small?16:22}">${it.e}</text>`+
+      `<text x="${x}" y="${y+(opt.small?13:9)}" text-anchor="${an}" font-size="${fs}">${esc(nm)}</text>`+
+      (opt.small?'':`<text class="v" x="${x}" y="${y+25}" text-anchor="${an}" font-size="${fs}">${it.v}%</text>`)+`</g>`});
+    svg.innerHTML=g};
+  draws.set(svg,draw);ro.observe(svg);draw();
+  if(opt.onPick)svg.onclick=e=>{const l=e.target.closest('.rlab');if(l)opt.onPick(+l.dataset.i)};
+}
+
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+function ask(msg,ok){const d=document.createElement('div');d.className='modal';
+  d.innerHTML=`<div class="card"><h3>${esc(msg)}</h3><div class="row" style="margin-top:16px"><button class="btn" data-y>Oui</button><button class="btn alt" data-n>Annuler</button></div></div>`;
+  d.onclick=e=>{if(e.target.closest('[data-y]')){ok();d.remove()}else if(e.target.closest('[data-n]')||e.target===d)d.remove()};document.body.appendChild(d)}
+
+function go(v){view=v;render();window.scrollTo(0,0)}
+function render(){
+  draws.clear();ro.disconnect();const p=cur();
+  $('#xp').innerHTML=p?`<span class="xp">${p.av} ${esc(p.name)} · ⭐ ${xpOf(p)} XP</span>`:'';
+  const V={home:vHome,setup:vSetup,quiz:vQuiz,results:vResults,plan:vPlan}[view]||vHome;
+  let tabs='';
+  if(p&&!(view==='setup'&&!p._edit)&&view!=='home'){
+    const T=[['quiz','📝 Questions',true],['results','🧭 Boussole',!!p.res],['plan','🎯 Plan d\'actions',!!(p.res&&p.ch)],['setup','⚙️ Profil',true]];
+    tabs=`<nav class="tabs" aria-label="Navigation du profil"><button class="tab" data-tab="home">🏠</button>${T.map(([v,l,ok])=>`<button class="tab${view===v?' on':''}${ok?'':' lock'}" data-tab="${v}">${l}</button>`).join('')}</nav>`}
+  $('#app').innerHTML=tabs+V(p);after(p)}
+let retView='home';
+function openTab(v,p){
+  if(v!=='setup')delete p._edit;
+  if(v==='home')return go('home');
+  if(v==='setup'){retView=view==='setup'?retView:view;p._edit=true;return go('setup')}
+  if(v==='results'&&!p.res){toast('Termine d\'abord les questions 😉');return go('quiz')}
+  if(v==='plan'&&!p.res){toast('Termine d\'abord les questions 😉');return go('quiz')}
+  if(v==='plan'&&!p.ch){toast('👇 Touche un métier pour voir son plan');return go('results')}
+  if(v==='quiz'&&p.res&&(p.q||0)>=Q.length)p.q=0;
+  go(v)}
+
+const compass=`<svg viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="138" fill="#fff" stroke="#1d1b3a" stroke-width="6"/><circle cx="150" cy="150" r="112" fill="none" stroke="#ffd23f" stroke-width="14"/>
+${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4-Math.PI/2,r=[96,70,88,62,92,74,84,66][i];return`<line x1="150" y1="150" x2="${150+Math.cos(a)*112}" y2="${150+Math.sin(a)*112}" stroke="#ebe8f3" stroke-width="2"/>`}).join('')}
+<polygon points="${[96,70,88,62,92,74,84,66].map((r,i)=>{const a=i*Math.PI/4-Math.PI/2;return(150+Math.cos(a)*r)+','+(150+Math.sin(a)*r)}).join(' ')}" fill="#ff5a4e" fill-opacity=".3" stroke="#ff5a4e" stroke-width="4" stroke-linejoin="round"/>
+<polygon points="150,46 164,150 150,170 136,150" fill="#ff5a4e"/><polygon points="150,254 164,150 150,130 136,150" fill="#0f9d9a"/><circle cx="150" cy="150" r="11" fill="#1d1b3a"/><circle cx="150" cy="150" r="4" fill="#ffd23f"/>
+<text x="150" y="30" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="20" fill="#1d1b3a">N</text></svg>`;
+
+function vHome(){
+  const ps=mem.profiles;
+  const cards=ps.map(p=>{const n=Object.keys(p.ans||{}).length;let st,btn;
+    if(p.ch&&p.res){st=`Cap fixé : ${MB[p.ch].e} ${esc(MB[p.ch].n)}`;btn=`<button class="btn sm teal" data-open="${p.id}" data-v="plan">Mon plan</button><button class="btn sm alt" data-open="${p.id}" data-v="results">Ma boussole</button>`}
+    else if(p.res){st=`Boussole prête — choisis ton cap`;btn=`<button class="btn sm" data-open="${p.id}" data-v="results">Voir ma boussole</button>`}
+    else if(n){st=`Test en cours : ${Math.min(p.q||0,Q.length)}/${Q.length}`;btn=`<button class="btn sm" data-open="${p.id}" data-v="quiz">Reprendre</button>`}
+    else{st='Test pas encore commencé';btn=`<button class="btn sm" data-open="${p.id}" data-v="quiz">Commencer</button>`}
+    return`<div class="card"><div class="pcard"><div class="av">${p.av}</div><div><h3>${esc(p.name)}</h3><div class="muted">${CL[p.cl]} · ⭐ ${xpOf(p)} XP</div><div style="font-weight:700;margin-top:4px">${st}</div></div></div>
+    <div class="row" style="margin-top:14px">${btn}<button class="btn sm alt" data-edit="${p.id}">Modifier</button><button class="btn sm alt" data-del="${p.id}" aria-label="Supprimer">🗑️</button></div></div>`}).join('');
+  return`<section class="band hero"><div class="wrap"><div><h1>Trouve ton cap, invente ton chemin</h1>
+  <p class="lead" style="color:inherit">34 questions rigolotes pour découvrir ce qui te fait vibrer, une boussole de 8 métiers qui te ressemblent, puis un plan année par année pour y arriver.</p>
+  <div class="row" style="margin-top:18px"><button class="btn" id="new">+ Créer mon profil</button></div></div>${compass}</div></section>
+  <section class="band"><div class="wrap">${ps.length?`<h2>Les explorateurs</h2><div class="grid" style="margin-top:14px">${cards}</div>`:`<p class="muted">Aucun profil pour l'instant : crée le premier pour lancer le test.</p>`}
+  <div class="card" style="margin-top:24px;background:var(--soft);border:0"><h3>Comment ça marche ?</h3>
+  <p style="margin:8px 0 0">Les questions s'appuient sur le modèle <b>RIASEC</b> de John Holland, utilisé par les conseillers d'orientation (Onisep, CIO) : six grands profils — Bâtisseur, Chercheur, Artiste, Allié, Leader, Organisateur — complétés par tes centres d'intérêt (animaux, enquête, nature…). Ce n'est pas un verdict : c'est une piste à explorer, à refaire chaque année.</p></div>
+  <p class="muted" style="margin-top:14px">Les profils sont gardés sur cet appareil seulement.</p></div></section>`}
+
+function vSetup(p){
+  const e=p&&view==='setup'&&p._edit?p:null;tmpAv=e?e.av:tmpAv;
+  const opts=M.slice().sort((a,b)=>a.n.localeCompare(b.n,'fr')).map(m=>`<option value="${m.id}"${e&&e.dream===m.id?' selected':''}>${m.e} ${esc(m.n)}</option>`).join('');
+  return`<section class="band"><div class="wrap" style="max-width:620px"><h2>${e?'Mon profil':'Nouveau profil'}</h2>${e?'<p class="muted">Modifiable à tout moment : ton plan d\'actions se recalcule tout seul (par exemple si tu changes de classe).</p>':''}
+  <form id="fs"><div class="field"><label for="nm">Ton prénom</label><input id="nm" maxlength="20" required value="${e?esc(e.name):''}" autocomplete="off"></div>
+  <div class="field"><label>Ton avatar</label><div class="avs" id="avs">${AVS.map(a=>`<button type="button" data-av="${a}" aria-pressed="${a===tmpAv}">${a}</button>`).join('')}</div></div>
+  <div class="field"><label for="cl">Ta classe cette année</label><select id="cl">${CL.map((c,i)=>`<option value="${i}"${(e?e.cl:1)===i?' selected':''}>${c}</option>`).join('')}</select></div>
+  <div class="field"><label for="dr">Un métier qui te fait rêver ? (facultatif)</label><select id="dr"><option value="">— Pas encore d'idée —</option>${opts}</select>
+  <span class="muted">On regardera où il se place dans ta boussole.</span></div>
+  <div class="row"><button class="btn" type="submit">${e?'Enregistrer':'C\'est parti !'}</button><button class="btn alt" type="button" id="cancel">Annuler</button></div></form>
+  ${e&&e.res?`<div class="card" style="margin-top:22px;background:var(--soft);border:0"><h3>Tes réponses au test</h3><p style="margin:6px 0 10px">Tes goûts ont changé ? Reprends les questions : tes réponses actuelles sont déjà cochées, tu modifies seulement celles que tu veux.</p><button class="btn sm teal" type="button" id="edAns2">✏️ Modifier mes réponses</button></div>`:''}</div></section>`}
+
+function vQuiz(p){
+  const i=Math.min(p.q||0,Q.length-1),q=Q[i],a=p.ans[q.id];
+  let body='';
+  if(q.k==='rate')body=`<div class="qe">${q.e}</div><div class="qt">${esc(q.q)}</div><div class="opts rate">${RATE.map((r,j)=>`<button class="opt${a===j?' on':''}" data-a="${j}"><span>${r.e}</span><span>${r.l}</span></button>`).join('')}</div>`;
+  else if(q.k==='duo')body=`<div class="qt">Tu préfères…</div><div class="opts duo"><button class="opt${a===0?' on':''}" data-a="0"><span>${q.a.e}</span><span>${esc(q.a.l)}</span></button><span class="ou">ou</span><button class="opt${a===1?' on':''}" data-a="1"><span>${q.b.e}</span><span>${esc(q.b.l)}</span></button></div>`;
+  else if(q.k==='pick')body=`<div class="qe">${q.e}</div><div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt${a===j?' on':''}" data-a="${j}"><span>${o.e}</span><span>${esc(o.l)}</span></button>`).join('')}</div>`;
+  else{const sel=a||[];body=`<div class="qe">${q.e}</div><div class="qt">${esc(q.q)}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt${sel.includes(j)?' on':''}" data-m="${j}"><span>${o.e}</span><span>${esc(o.l)}</span></button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn teal" id="mok"${sel.length?'':' disabled'}>Valider (${sel.length}/${q.max})</button></div>`}
+  const pct=Math.round(100*i/Q.length);
+  return`<section class="band"><div class="wrap" style="max-width:760px">
+  <div class="row" style="justify-content:space-between"><span class="chip">${SECT[q.s]}</span><span class="muted" style="font-weight:800">Question ${i+1} / ${Q.length}</span></div>
+  <div class="prog" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+  <div class="card qcard">${body}</div>
+  ${p.res?`<div class="warn">✏️ Tu modifies tes réponses : change celles que tu veux (elles sont déjà cochées), puis mets ta boussole à jour.<div class="row" style="margin-top:8px"><button class="btn sm teal" id="upd">✓ Mettre à jour ma boussole</button></div></div>`:''}
+  <div class="row" style="margin-top:14px;justify-content:space-between"><button class="btn alt sm" id="back"${i?'':' disabled'}>← Retour</button>${p.res&&i<Q.length-1?`<button class="btn alt sm" id="skip">Question suivante →</button>`:''}<button class="btn alt sm" id="quit">Pause (c'est sauvegardé)</button></div>
+  ${i===14?'<p class="muted">🎉 Premier monde terminé, bravo !</p>':''}</div></section>`}
+
+function finish(p){const had=!!p.res;p.res={sc:compute(p.ans),date:new Date().toLocaleDateString('fr-FR')};p.q=Q.length;save();toast(had?'🧭 Boussole mise à jour':'🧭 Boussole débloquée ! +100 XP');go('results')}
+
+function vResults(p){
+  if(!p.res)return vHome();
+  const r=ranked(p),top=r.slice(0,8),sc=p.res.sc,code=codeOf(sc),pref=PREF[p.ans.e2];
+  const tags=Object.keys(TAGS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,4);
+  const dr=p.dream?r.findIndex(x=>x.m.id===p.dream):-1;
+  const mcard=(x,k)=>`<div class="card click" id="m-${x.m.id}" data-pick="${x.m.id}" role="button" tabindex="0"><div class="mrow"><div class="memo">${x.m.e}</div><div><div class="rank">#${k+1}</div><h3>${esc(x.m.n)}</h3><div class="bar"><i style="width:${x.v}%"></i></div></div><div class="pct">${x.v}%</div></div>
+  <p style="margin:10px 0 6px">${esc(x.m.d)}</p><div class="row"><span class="chip">🎓 ${esc(x.m.niv)}</span>${x.m.v==='P'?'<span class="chip">🛠️ Voie pro possible dès la 3e</span>':''}${pref&&x.m.y>pref?'<span class="chip">⏳ Plus long que souhaité</span>':''}</div>
+  <div class="go"><span>${p.ch===x.m.id?'✓ Mon cap actuel':'🎯 Voir le plan d\'actions'}</span><span aria-hidden="true">→</span></div></div>`;
+  return`<section class="band res"><div class="wrap"><h1>${esc(p.name)}, voici ta boussole</h1>
+  <p class="lead" style="color:inherit">Ton code RIASEC : le trio de profils qui te ressemble le plus (test du ${esc(p.res.date)}).</p>
+  <div class="code">${code.map(L=>`<b title="${RIA[L][0]}">${L}</b>`).join('')}</div>
+  <div class="row" style="margin-top:10px">${code.map(L=>`<span class="chip">${RIA[L][0]} · ${RIA[L][1]}</span>`).join('')}</div>
+  <div class="row" style="margin-top:8px">${tags.map(t=>`<span class="chip">${TAGS[t]}</span>`).join('')}</div></div></section>
+  <section class="band"><div class="wrap"><h2>Tes 8 métiers boussole</h2><p class="muted">Pourcentage = affinité entre tes réponses et le métier.</p>
+  <div class="cta"><span class="big">👆</span><span><b>Étape suivante : touche un métier</b>sur le radar ou dans la liste pour découvrir ton plan d'actions, année par année. Tu pourras changer d'avis quand tu veux.</span></div>
+  ${p.ch&&MB[p.ch]?`<div class="row" style="margin-top:10px"><button class="btn teal" data-pick="${p.ch}">🎯 Mon plan actuel : ${esc(MB[p.ch].n)} →</button></div>`:''}
+  <div class="fig big"><svg id="rad" role="img" aria-label="Radar des 8 métiers les plus proches"></svg></div>
+  ${dr>7?`<div class="warn">${MB[p.dream].e} Ton métier rêvé, <b>${esc(MB[p.dream].n)}</b>, arrive en position ${dr+1} sur ${M.length} (${r[dr].v}%). Ce n'est pas un « non » : tes goûts peuvent évoluer, et un rêve se nourrit. Tu peux le choisir quand même. <div class="row" style="margin-top:8px"><button class="btn sm" data-pick="${p.dream}">Choisir ${esc(MB[p.dream].n)}</button></div></div>`:dr>=0?`<div class="warn">✨ Ton métier rêvé, <b>${esc(MB[p.dream].n)}</b>, est dans ton top 8 (n°${dr+1}) !</div>`:''}
+  <div class="grid" style="margin-top:16px">${top.map(mcard).join('')}</div></div></section>
+  <section class="band" style="background:var(--soft)"><div class="wrap"><h2>Ton profil d'explorateur</h2>
+  <div class="riagrid"><div class="fig mid"><svg id="hex" role="img" aria-label="Profil RIASEC"></svg></div>
+  <div>${'RIASEC'.split('').map(L=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>${L} · ${RIA[L][0]}</b><span class="muted">${Math.round((sc[L]||0)*100)}%</span></div><div class="bar"><i style="width:${Math.round((sc[L]||0)*100)}%;background:${code.includes(L)?'var(--coral)':'var(--teal)'}"></i></div><div class="muted">${RIA[L][1]}</div></div>`).join('')}</div></div></div></section>
+  <section class="band"><div class="wrap"><div class="row"><button class="btn alt" id="tgall">${showAll?'Masquer':'Voir'} les ${M.length} métiers</button><button class="btn alt" id="edAns">✏️ Modifier mes réponses</button><button class="btn alt" id="edPro">⚙️ Modifier mon profil</button><button class="btn alt" id="redo">Tout recommencer</button></div>
+  ${showAll?`<div class="all" style="margin-top:14px">${r.map((x,k)=>`<button class="opt" data-pick="${x.m.id}"><span>${x.m.e}</span><span style="flex:1">${k+1}. ${esc(x.m.n)}</span><span class="pct" style="font-size:18px">${x.v}%</span></button>`).join('')}</div>`:''}</div></section>`}
+
+function goalsFor(m,ci,pro){
+  const col=[...new Set(m.spe.map(s=>SPE2COL[s]))].join(', ')||'français, maths et technologie';
+  const gen=m.vt?` (ou un bac techno ${m.vt})`:'';
+  const G={0:[`Découvrir le métier de ${m.n.toLowerCase()} : 2 vidéos ou la fiche Onisep`,m.x[0],`Faire de ton mieux en ${col}`],
+  1:[`Découvrir le métier de ${m.n.toLowerCase()} : 2 vidéos ou la fiche Onisep`,m.x[0],`Faire de ton mieux en ${col}`],
+  2:[`Profiter des demi-journées « découverte des métiers » pour approcher ce domaine`,m.x[1]||m.x[0],`Garder de bons résultats en ${col}`],
+  3:[`Interviewer un·e professionnel·le (questions plus bas)`,m.x[2]||m.x[0],`Viser au moins 14 de moyenne en ${col}`],
+  4:[`Stage d'observation de 3e : chercher dès l'automne dans ${m.st}`,`Préparer et réussir le brevet`,pro?`Visiter lycées pros et CFA aux portes ouvertes (janvier-mars) pour choisir CAP ou bac pro`:`Demander la seconde générale et technologique${gen}`],
+  5:pro?[`CAP ou 2de pro : réussir les périodes en entreprise`,`Si apprentissage : trouver une entreprise d'accueil`,m.x[2]||m.x[0]]:[`Choisir 3 spécialités pour la 1re : ${m.spe.join(', ')}${gen}`,`Stage de seconde (2 semaines en juin) : viser ${m.st}`,`Aller aux salons et portes ouvertes des formations visées`],
+  6:pro?[`1re pro : enchaîner les stages et viser une mention`,`Repérer les BTS ou mentions complémentaires`,`Participer à un concours des métiers (ex. Olympiades des métiers)`]:[`Suivre les spécialités ${m.spe.join(', ')}`,`Réussir l'épreuve anticipée de français`,`Repérer sur Parcoursup : ${m.pb[0][0]}`],
+  7:pro?[`Obtenir le bac pro (ou le CAP)`,`Candidater : ${m.pb[0][0]}`,`Préparer un portfolio de tes réalisations`]:[`Garder 2 spécialités : ${m.spe.slice(0,2).join(' + ')}`,`Parcoursup : vœux de janvier à mars, avec un projet motivé`,`Grand oral : un sujet lié au métier de ${m.n.toLowerCase()}`]};
+  return G[ci]}
+
+function vPlan(p){
+  const m=MB[p.ch];if(!m||!p.res)return vResults(p);
+  const pro=m.v==='P',s0=schoolStart(),pref=PREF[p.ans.e2],aff=fit(m,p.res.sc);p.done=p.done||{};
+  const lab=i=>pro&&i>=5?['CAP / 2de pro','1re pro','Tle pro'][i-5]:CL[i];
+  let years='',actions=[];
+  for(let i=p.cl;i<=7;i++){const yr=s0+(i-p.cl);const gs=goalsFor(m,i,pro);
+    years+=`<div class="yr${i===p.cl?' now':''}"><h3>${lab(i)}<span>${yr}-${yr+1}${i===p.cl?' · cette année':''}</span></h3>${gs.map((g,j)=>{const id=`${m.id}:${i}:${j}`,d=!!p.done[id];if(!d&&actions.length<3)actions.push([id,g]);
+      return`<label class="chk${d?' done':''}"><input type="checkbox" data-g="${id}"${d?' checked':''}><span>${esc(g)}</span></label>`}).join('')}</div>`}
+  const bac=s0+(7-p.cl)+1;let acc=0;
+  const post=m.pb.map(([t,y])=>{acc+=y;return`<div class="yr post"><h3>${y?`Bac+${acc}`:'Accès'}<span>${y?`jusqu'en ${bac+acc}`:`en ${bac}`}</span></h3><p style="margin:6px 0">${esc(t)}</p></div>`}).join('');
+  const done=Object.keys(p.done).filter(k=>k.startsWith(m.id+':')&&p.done[k]).length;
+  const xp=xpOf(p),lvl=Math.floor(xp/250)+1;
+  const B=[['🧭','Explorateur',!!p.res],['🎯','Cap fixé',!!p.ch],['👣','Premier pas',done>=1],['🔥','Persévérant',done>=5],['🎤','Enquêteur métier',!!p.done[`${m.id}:3:0`]],['🏆','Super-planificateur',done>=10]];
+  const alt=m.alt.map(id=>MB[id]).filter(Boolean);
+  return`<section class="band plan"><div class="wrap"><div class="row"><div class="memo" style="width:72px;height:72px;font-size:42px">${m.e}</div><div><span class="chip">Mon cap</span><h1 style="margin-top:6px">${esc(m.n)}</h1></div></div>
+  <p class="lead" style="color:inherit">${esc(m.d)}</p>
+  <div class="row" style="margin-top:12px"><span class="chip">💛 Affinité ${aff}%</span><span class="chip">🎓 ${esc(m.niv)}</span><span class="chip">🗓️ Bac en ${bac}</span><span class="chip">🧪 Profil ${m.c}</span></div>
+  ${pref&&m.y>pref?`<div class="warn">⏳ Tu as dit préférer des études plus courtes : ce métier demande environ ${m.y} ans après le bac. Rien d'impossible si c'est ton rêve — et le Plan B plus bas te montre des voies plus courtes.</div>`:''}
+  <div class="lvl"><b>Niveau ${lvl}</b><div class="prog"><i style="width:${(xp%250)/2.5}%"></i></div><span class="muted">${xp} XP</span></div>
+  <div class="row" style="margin-top:14px"><button class="btn alt sm" id="toRes">🔄 Changer de métier</button><button class="btn alt sm" id="edPro">⚙️ Modifier mon profil</button></div></div></section>
+  <section class="band"><div class="wrap"><div class="card" style="background:var(--soft);border:0"><h2>🎯 Mon plan d'actions : les 3 prochaines étapes</h2>
+  ${actions.length?actions.map(([id,g])=>`<label class="chk"><input type="checkbox" data-g="${id}"><span>${esc(g)}</span></label>`).join(''):'<p>Tout est coché, champion·ne ! 🏆</p>'}<p class="muted">Chaque objectif coché = +25 XP.</p></div>
+  <h2 style="margin-top:28px">Ma route, année par année</h2><div class="tl">${years}</div>
+  <h2 style="margin-top:28px">Après le bac</h2><div class="tl">${post}</div>
+  <div class="card" style="margin-top:16px"><h3>Autres chemins possibles</h3><p style="margin:6px 0 0">${esc(m.o)}</p></div></div></section>
+  <section class="band" style="background:var(--soft)"><div class="wrap"><h2>Plan B : des métiers voisins</h2><p class="muted">Un bon plan a toujours une variante. Ces métiers partagent des goûts avec ton cap.</p>
+  <div class="grid" style="margin-top:12px">${alt.map(a=>`<div class="card"><div class="mrow"><div class="memo">${a.e}</div><div><h3>${esc(a.n)}</h3><div class="muted">${esc(a.niv)}</div></div><div class="pct">${fit(a,p.res.sc)}%</div></div><div class="row" style="margin-top:10px"><button class="btn sm alt" data-pick="${a.id}">Voir son plan</button></div></div>`).join('')}</div></div></section>
+  <section class="band"><div class="wrap"><h2>Interview d'un·e pro</h2><p class="muted">À poser à un·e ${esc(m.n.toLowerCase())} (famille, voisins, stage, forum des métiers).</p>
+  <ol class="iv"><li>Comment se passe une journée type ?</li><li>Qu'est-ce que tu préfères, et qu'est-ce qui est le plus difficile ?</li><li>Quelles études as-tu faites ? Les referais-tu ?</li><li>Quelles qualités faut-il avoir ?</li><li>Que me conseilles-tu de faire dès maintenant ?</li><li>Est-ce que je pourrais venir observer une journée ?</li></ol>
+  <h2 style="margin-top:28px">Mes badges</h2><div class="badges" style="margin-top:10px">${B.map(([e,n,on])=>`<div class="bdg${on?'':' off'}"><b>${e}</b>${n}</div>`).join('')}</div></div></section>
+  <section class="band" style="background:var(--tealbg)"><div class="wrap"><h2>Le coin des parents</h2>
+  <ul><li>Un test d'intérêts donne des pistes, pas un verdict : les goûts bougent beaucoup entre 11 et 18 ans. Refaire le test chaque rentrée et comparer.</li>
+  <li>Les psychologues de l'Éducation nationale (Psy-EN) du collège ou du CIO proposent des entretiens gratuits.</li>
+  <li>La plateforme Avenir(s) de l'Onisep accompagne l'orientation de la 5e à la terminale, avec le compte EduConnect.</li>
+  <li>Les années clés : stage de 3e, choix des spécialités en fin de 2de, Parcoursup en terminale.</li></ul>
+  <div class="row"><a href="https://www.onisep.fr/recherche?text=${encodeURIComponent(m.n.split(/[ ,(]/)[0])}">Fiche Onisep du métier</a><a href="https://app.avenirs.onisep.fr">Avenir(s)</a><a href="https://www.parcoursup.gouv.fr">Parcoursup</a></div>
+  <p class="muted" style="margin-top:12px">Informations d'études données à titre indicatif (déc. 2026) — à vérifier sur Onisep, les règles évoluent.</p></div></section>`}
+
+function after(p){
+  const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
+  on('#logo',()=>go('home'));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>openTab(b.dataset.tab,p));
+  on('#upd',()=>finish(p));
+  if(view==='home'){
+    on('#new',()=>{mem.cur=null;tmpAv=AVS[Math.floor(Math.random()*AVS.length)];go('setup')});
+    document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{mem.cur=b.dataset.open;save();go(b.dataset.v)});
+    document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{mem.cur=b.dataset.edit;const q=cur();q._edit=true;retView='home';go('setup')});
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const q=mem.profiles.find(x=>x.id===b.dataset.del);ask(`Supprimer le profil de ${q.name} ?`,()=>{mem.profiles=mem.profiles.filter(x=>x!==q);if(mem.cur===q.id)mem.cur=null;save();render()})});
+  }
+  if(view==='setup'){
+    on('#edAns2',()=>{delete p._edit;openTab('quiz',p)});
+    $('#avs').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;tmpAv=b.dataset.av;document.querySelectorAll('#avs button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+    on('#cancel',()=>{const ed=p&&p._edit;if(p)delete p._edit;go(ed&&retView!=='setup'?retView:'home')});
+    $('#fs').onsubmit=e=>{e.preventDefault();const name=$('#nm').value.trim();if(!name){$('#nm').focus();return}
+      const data={name,av:tmpAv,cl:+$('#cl').value,dream:$('#dr').value||null};
+      if(p&&p._edit){Object.assign(p,data);delete p._edit;save();toast('✅ Profil mis à jour');go(retView==='setup'?'home':retView)}
+      else{const n={id:'p'+Date.now(),ans:{},q:0,done:{},...data};mem.profiles.push(n);mem.cur=n.id;save();go('quiz')}};
+  }
+  if(view==='quiz'&&p){
+    const i=Math.min(p.q||0,Q.length-1),q=Q[i];
+    const next=()=>{p.q=i+1;save();if(p.q>=Q.length)finish(p);else setTimeout(render,180)};
+    document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{p.ans[q.id]=+b.dataset.a;b.classList.add('on');next()});
+    document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const s=p.ans[q.id]||[];const j=+b.dataset.m;const k=s.indexOf(j);
+      if(k>=0)s.splice(k,1);else if(s.length<q.max)s.push(j);else{toast(`${q.max} maximum !`);return}p.ans[q.id]=s;save();render()});
+    on('#mok',next);on('#back',()=>{p.q=Math.max(0,i-1);save();render()});on('#skip',()=>{p.q=i+1;save();render()});on('#quit',()=>go('home'));
+  }
+  if(view==='results'&&p&&p.res){
+    const top=ranked(p).slice(0,8);
+    radar($('#rad'),top.map(x=>({e:x.m.e,lab:x.m.n.split(/[,(]/)[0].trim(),v:x.v})),{col:'#ff5a4e',onPick:i=>pick(top[i].m.id)});
+    on('#edAns',()=>openTab('quiz',p));on('#edPro',()=>openTab('setup',p));
+    radar($('#hex'),'RIASEC'.split('').map(L=>({e:L,lab:RIA[L][0],v:Math.round((p.res.sc[L]||0)*100)})),{col:'#0f9d9a',small:true});
+    on('#tgall',()=>{showAll=!showAll;render()});
+    on('#redo',()=>ask('Refaire le test ? Ta boussole actuelle sera remplacée.',()=>{p.ans={};p.q=0;p.res=null;save();go('quiz')}));
+  }
+  if(view==='plan'&&p){
+    on('#toRes',()=>go('results'));on('#edPro',()=>openTab('setup',p));
+    document.querySelectorAll('[data-g]').forEach(c=>c.onchange=()=>{p.done[c.dataset.g]=c.checked;save();if(c.checked)toast('✅ +25 XP');render()});
+  }
+  const pick=id=>{const was=p.ch;p.ch=id;save();if(was!==p.ch)toast(was?'🎯 Nouveau cap !':'🎯 Cap fixé ! +50 XP');go('plan')};
+  document.querySelectorAll('[data-pick]').forEach(b=>{b.onclick=e=>{e.stopPropagation();pick(b.dataset.pick)};b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(b.dataset.pick)}}});
+}
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
